@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://sf-counter.apjgroup-tools.workers.dev; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Stripe-Rechnung in XRechnung und ZUGFeRD umwandeln | SheetFaktura</title>
+<meta name="description" content="Aus einer Stripe-Rechnung (PDF, CSV oder JSON) wird im Browser eine E-Rechnung: XRechnung und ZUGFeRD. Kostenlos testen, ohne Stripe-App, ohne Konto, ohne Upload.">
+<link rel="canonical" href="https://sheetfaktura.de/stripe-e-rechnung.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stripe-Rechnung in eine E-Rechnung umwandeln">
+<meta property="og:description" content="XRechnung und ZUGFeRD aus einer Stripe-Rechnung, direkt im Browser. Kostenloser Test.">
+<meta property="og:url" content="https://sheetfaktura.de/stripe-e-rechnung.html">
+<meta property="og:image" content="https://sheetfaktura.de/img/og-sheetfaktura.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="assets/stripe.6e7335c7bb.css" integrity="sha384-WLw7Ii96YS3OLuzfP0t3ms3o7/HrxhbANPNURHLM4CL/EtIPpVB/E5Jz/X9MbCZ8">
+<!-- Counter: our own, no cookies. Empty content = off. -->
+<meta name="page-count" content="https://sf-counter.apjgroup-tools.workers.dev/e" data-page="de-stripe">
+<!-- Interest form: put a https address here to replace the mail link. Empty = mail link. -->
+<meta name="interest-form" content="">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Kann Stripe selbst eine XRechnung oder ZUGFeRD-Rechnung erstellen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Stripe schreibt in seiner Dokumentation, dass Stripe Invoicing selbst keine rechtskonformen E-Rechnungsdateien erzeugt oder überträgt. Dafür verweist Stripe auf Apps anderer Anbieter oder eine eigene Anbindung (gelesen am 30. Dezember 2026)."}},{"@type":"Question","name":"Wo bekomme ich die Datei aus Stripe?","acceptedAnswer":{"@type":"Answer","text":"Im Stripe-Dashboard unter „Rechnungen“. Bei einer Rechnung finden Sie im Menü mit den drei Punkten den PDF-Download. Bei einer bezahlten Rechnung lädt dieses Menü die Quittung. Die Rechnung selbst finden Sie dann auf der Detailseite. Über „Exportieren“ bekommen Sie die Liste als CSV."}},{"@type":"Question","name":"Welche Angaben fehlen bei Stripe meistens?","acceptedAnswer":{"@type":"Answer","text":"Ihre vollständige Anschrift, ein Ansprechpartner mit Telefon und eine Käuferreferenz. Die XRechnung verlangt diese Angaben. Sie tragen sie hier einmal pro Rechnung ein."}},{"@type":"Question","name":"Was trage ich als Käuferreferenz ein?","acceptedAnswer":{"@type":"Answer","text":"Bei Behörden die Leitweg-ID. Bei Firmen das, was Ihr Kunde genannt hat, zum Beispiel Bestellnummer, Kostenstelle oder Kundennummer."}},{"@type":"Question","name":"Die Rechnung ist schon per Karte bezahlt. Geht das?","acceptedAnswer":{"@type":"Answer","text":"Ja. Die E-Rechnung zeigt dann den vollen Betrag als bezahlt, einen offenen Betrag von 0,00 Euro und als Zahlungsweg eine Online-Zahlung. Eine IBAN ist nicht nötig."}},{"@type":"Question","name":"Werden meine Daten übertragen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Die Datei wird in Ihrem Browser gelesen, dort entstehen auch die beiden neuen Dateien. Wir bekommen weder die Datei noch Ihre Eingaben."}}]}
+</script>
+<script src="assets/stripe-app.92f0113ad9.js" integrity="sha384-cODFzUaD8FiNcUhOWABPCt9475lpUtGILXAjAN5wDY5zkCsmyvzqrtRGYL8zmZXR" defer></script>
+</head>
+<body>
+<header><div class="wrap"><img src="icon.svg" alt=""><a class="brand" href="index.html">SheetFaktura</a><nav><a href="index.html">Start</a><a href="excel.html">Excel</a><a href="hilfe.html">Hilfe</a><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></nav></div></header>
+<main><div class="wrap">
+
+<h1>Stripe-Rechnung in eine <span class="st-nb">E-Rechnung</span> umwandeln</h1>
+<p class="lead">Stripe erstellt Rechnungen als PDF, aber keine E-Rechnungen. Hier wird aus einer Stripe-Rechnung eine XRechnung (XML) und eine ZUGFeRD-PDF. Kostenlos, ohne Stripe-App und ohne Konto. Ihre Datei bleibt in Ihrem Browser.</p>
+
+<section class="st-tool" id="werkzeug" aria-labelledby="st-h">
+<h2 id="st-h">1. Stripe-Rechnung auswählen</h2>
+<noscript><p class="st-note st-error">Für dieses Werkzeug muss JavaScript eingeschaltet sein.</p></noscript>
+<div class="st-drop" id="st-drop">
+<p class="st-drop-title">Eine Stripe-Rechnung hierher ziehen</p>
+<p class="st-actions"><button type="button" class="st-btn" id="st-pick">Datei auswählen</button>
+<button type="button" class="st-btn st-second" id="st-sample">Beispiel ausprobieren</button>
+<button type="button" class="st-btn st-second" id="st-empty">Ohne Datei ausfüllen</button></p>
+<input type="file" id="st-file" class="st-hidden" tabindex="-1" aria-hidden="true" accept=".pdf,.csv,.json,.txt,application/pdf,text/csv,application/json">
+<p class="st-small">PDF der Rechnung, CSV-Export der Seite „Rechnungen“ oder JSON der Rechnung aus der Stripe-API. Höchstens 5 MB.</p>
+</div>
+<div id="st-msg" aria-live="polite"></div>
+<div id="st-choose" hidden><label for="st-which">Die Datei enthält mehrere Rechnungen. Welche soll es sein?</label> <select id="st-which"></select></div>
+
+<div id="st-form-box" hidden>
+<h2>2. Angaben prüfen und ergänzen</h2>
+<p>Stripe liefert nicht alles, was eine E-Rechnung braucht. Was fehlt, ist gelb. Bitte prüfen Sie auch die Angaben aus der Datei.</p>
+<ul id="st-hints" class="st-hints"></ul>
+<form id="st-form" autocomplete="on" novalidate></form>
+<h2>3. <span class="st-nb">E-Rechnung</span> erstellen</h2>
+<div id="st-check" aria-live="polite"></div>
+<p class="st-actions"><button type="button" class="st-btn st-big" id="st-make" disabled>XRechnung und ZUGFeRD erstellen</button></p>
+<div id="st-result" aria-live="polite"></div>
+</div>
+<p class="st-small">Es wird nichts hochgeladen und nichts gespeichert. Wenn Sie die Seite schließen, sind die Angaben weg.</p>
+</section>
+
+<h2>Was dieses Werkzeug kann und was nicht</h2>
+<ul>
+<li><b>Eine Rechnung pro Durchgang</b>, nur in Euro. Gutschriften (Credit Notes) gehen hier nicht.</li>
+<li><b>PDF:</b> Wir lesen den Text der Stripe-PDF, auf Deutsch oder Englisch. Das ist ein Test: Wir haben es bisher nur mit nachgebauten PDFs geprüft. Bitte vergleichen Sie jedes Feld mit Ihrer Rechnung.</li>
+<li><b>CSV:</b> Aus dem Export lesen wir nur die Summen. Daraus wird eine Position. Die Leistung beschreiben Sie selbst.</li>
+<li><b>Betrag:</b> Weicht die Summe der E-Rechnung auch nur um einen Cent von Stripe ab, wird keine Datei erstellt.</li>
+<li><b>Geprüft wird das Format.</b> Ob Steuersatz, Leistungsdatum und Empfänger stimmen, prüfen Sie.</li>
+<li><b>Zwei Dateien, eine Rechnung:</b> Hat Ihr Kunde die PDF von Stripe schon bekommen? Dann klären Sie mit Ihrer Steuerberatung, welche Datei als Original gilt.</li>
+</ul>
+<p class="box"><b>Wie wir getestet haben:</b> 15 Beispielrechnungen aus diesem Werkzeug wurden am 30. Dezember 2026 mit dem KoSIT-Validator 1.6.3 (XRechnung 3.0.2, Konfiguration vom 31. August 2026) und mit Mustang 2.26.0 geprüft. Alle wurden als gültig angenommen. Es waren erfundene Rechnungen. Eine Datei, die für Sie wichtig ist, prüfen Sie bitte zusätzlich mit einem Validator Ihrer Wahl.</p>
+
+<h2>Wer muss ab wann <span class="st-nb">E-Rechnungen</span> ausstellen?</h2>
+<p>Das gilt für Rechnungen zwischen Unternehmen in Deutschland:</p>
+<div class="st-scroll"><table>
+<thead><tr><th>Umsatz ausgeführt</th><th>Regel</th></tr></thead>
+<tbody>
+<tr><td>bis 31. Dezember 2026</td><td>Papier war erlaubt, eine PDF mit Zustimmung des Empfängers. Die Rechnung muss bis zum 31. Dezember 2026 übermittelt sein.</td></tr>
+<tr><td>2027</td><td>E-Rechnung ist Pflicht, wenn Ihr Gesamtumsatz im Vorjahr über 800.000 Euro lag. Lag er nicht darüber, sind Papier und (mit Zustimmung) PDF noch bis 31. Dezember 2027 erlaubt.</td></tr>
+<tr><td>ab 1. Januar 2028</td><td>Die Übergangsregel für Papier und PDF ist zu Ende.</td></tr>
+</tbody></table></div>
+<p>Rechnungen bis 250 Euro und Rechnungen von Kleinunternehmern dürfen immer als sonstige Rechnung verschickt werden, also auf Papier oder mit Zustimmung des Empfängers als PDF. Rechnungen an Privatpersonen fallen nicht unter diese Pflicht.</p>
+<p class="st-small">Quellen, gelesen am 30. Dezember 2026: <a href="https://www.gesetze-im-internet.de/ustg_1980/__27.html">§ 27 Absatz 38 UStG</a> (Fristen), <a href="https://www.gesetze-im-internet.de/ustg_1980/__14.html">§ 14 UStG</a> (Pflicht und Angaben), <a href="https://www.gesetze-im-internet.de/ustdv_1980/__33.html">§ 33 UStDV</a> (bis 250 Euro), <a href="https://www.gesetze-im-internet.de/ustdv_1980/__34a.html">§ 34a UStDV</a> (Kleinunternehmer), <a href="https://docs.stripe.com/invoicing/e-invoicing">Stripe: E-Invoicing</a> (Stripe erzeugt selbst keine E-Rechnungsdateien).</p>
+
+<h2>Häufige Fragen</h2>
+<details class="st-faq"><summary>Kann Stripe selbst eine XRechnung oder ZUGFeRD-Rechnung erstellen?</summary><p>Nein. Stripe schreibt in seiner Dokumentation, dass Stripe Invoicing selbst keine rechtskonformen E-Rechnungsdateien erzeugt oder überträgt. Dafür verweist Stripe auf Apps anderer Anbieter oder eine eigene Anbindung (gelesen am 30. Dezember 2026).</p></details>
+<details class="st-faq"><summary>Wo bekomme ich die Datei aus Stripe?</summary><p>Im Stripe-Dashboard unter „Rechnungen“. Bei einer Rechnung finden Sie im Menü mit den drei Punkten den PDF-Download. Bei einer bezahlten Rechnung lädt dieses Menü die Quittung. Die Rechnung selbst finden Sie dann auf der Detailseite. Über „Exportieren“ bekommen Sie die Liste als CSV.</p></details>
+<details class="st-faq"><summary>Welche Angaben fehlen bei Stripe meistens?</summary><p>Ihre vollständige Anschrift, ein Ansprechpartner mit Telefon und eine Käuferreferenz. Die XRechnung verlangt diese Angaben. Sie tragen sie hier einmal pro Rechnung ein.</p></details>
+<details class="st-faq"><summary>Was trage ich als Käuferreferenz ein?</summary><p>Bei Behörden die Leitweg-ID. Bei Firmen das, was Ihr Kunde genannt hat, zum Beispiel Bestellnummer, Kostenstelle oder Kundennummer.</p></details>
+<details class="st-faq"><summary>Die Rechnung ist schon per Karte bezahlt. Geht das?</summary><p>Ja. Die E-Rechnung zeigt dann den vollen Betrag als bezahlt, einen offenen Betrag von 0,00 Euro und als Zahlungsweg eine Online-Zahlung. Eine IBAN ist nicht nötig.</p></details>
+<details class="st-faq"><summary>Werden meine Daten übertragen?</summary><p>Nein. Die Datei wird in Ihrem Browser gelesen, dort entstehen auch die beiden neuen Dateien. Wir bekommen weder die Datei noch Ihre Eingaben.</p></details>
+
+<div class="box" id="interesse">
+<h2 class="st-h-in-box">In Vorbereitung: viele Stripe-Rechnungen auf einmal</h2>
+<p>Wir überlegen ein Werkzeug, das einen ganzen Monat in einem Durchgang umwandelt, ohne App in Ihrem Stripe-Konto. Es gibt dieses Werkzeug noch nicht, und es gibt keinen Termin. Der Preis könnte bei etwa 12 Euro im Monat liegen. Wir bauen es nur, wenn genug Firmen es brauchen.</p>
+<p>Für viele Rechnungen im Monat gibt es heute schon Apps im Stripe App Marketplace.</p>
+<p><a class="st-btn" data-interest data-form-text="Interesse melden (Formular)" href="mailto:hello@sheetfaktura.de?subject=Interesse%20Stripe%20E-Rechnung&amp;body=Rechnungen%20pro%20Monat%3A%20%0AFormat%20(XRechnung%20oder%20ZUGFeRD)%3A%20%0A">Interesse per E-Mail melden</a></p>
+<p class="st-small">Wir nutzen Ihre Adresse nur für eine Antwort und eine Nachricht zu diesem Werkzeug. Auf Wunsch löschen wir sie.</p>
+</div>
+
+<p class="st-small"><b>Information, keine Rechts- oder Steuerberatung.</b> Stand: 30. Dezember 2026. SheetFaktura ist ein eigenes Angebot und gehört nicht zu Stripe. „Stripe“ ist eine Marke von Stripe.</p>
+<p class="st-small">Datenschutz: keine Cookies, keine fremden Dienste. Wir zählen anonym, wie oft die Seite geöffnet, eine Datei gelesen und eine E-Rechnung erstellt wurde, dazu die Herkunft (zum Beispiel „google“). Inhalte Ihrer Rechnung sind nie dabei. Mehr unter <a href="datenschutz.html">Datenschutz</a>.</p>
+</div></main>
+<footer><div class="wrap"><a href="index.html">SheetFaktura</a><a href="excel.html">SheetFaktura für Excel</a><a href="xrechnung-aus-excel.html">XRechnung aus Excel</a><a href="e-rechnung-pflicht.html">E-Rechnungspflicht</a><a href="rechnung-an-behoerden-xrechnung.html">Rechnung an Behörden</a><a href="impressum.html">Impressum / Legal notice</a><a href="datenschutz.html">Datenschutz</a><a href="agb.html">AGB</a><a href="hilfe.html">Hilfe</a></div></footer>
+</body>
+</html>
