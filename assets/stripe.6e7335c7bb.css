@@ -1,0 +1,61 @@
+/* stripe-e-rechnung.html. Builds on style.css of sheetfaktura.de and its colours. */
+.st-tool { border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 14px; margin: 22px 0 8px; background: #fff; }
+.st-tool h2:first-child { margin-top: 0; }
+.st-btn { display: inline-block; font: inherit; font-size: 16px; font-weight: 600; line-height: 1.3; padding: 10px 18px; border-radius: 6px; border: 1px solid var(--brand); background: var(--brand); color: #fff; text-decoration: none; cursor: pointer; text-align: center; }
+.st-btn:hover { background: #154679; }
+.st-second { background: #fff; color: var(--brand); }
+.st-second:hover { background: var(--soft); }
+.st-btn:disabled { background: #8a97a6; border-color: #8a97a6; cursor: default; }
+.st-btn:focus-visible, .st-tool input:focus-visible, .st-tool select:focus-visible, .st-tool textarea:focus-visible { outline: 3px solid #f2b705; outline-offset: 1px; }
+.st-big { font-size: 17px; padding: 12px 22px; }
+.st-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.st-nb { white-space: nowrap; }
+.st-small { font-size: 14px; color: var(--muted); }
+.st-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.st-drop { border: 2px dashed #9db4cb; border-radius: 10px; background: var(--soft); padding: 18px; text-align: center; }
+.st-drop .st-actions { justify-content: center; }
+.st-drop.st-over { border-color: var(--brand); background: #e6eef7; }
+.st-drop-title { font-weight: 600; margin: 0 0 6px; }
+.st-note { border-radius: 8px; padding: 10px 14px; margin: 12px 0; background: var(--soft); border: 1px solid var(--line); }
+.st-error { background: #fdecec; border-color: #e5a3a3; }
+.st-ok { background: #e9f6ec; border-color: #9fcfab; }
+.st-hints { margin: 0 0 14px; padding-left: 20px; }
+.st-hints li { font-size: 15px; }
+#st-choose { margin: 12px 0; }
+.st-set { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px 14px; margin: 0 0 14px; min-width: 0; }
+.st-set legend { font-weight: 700; padding: 0 6px; }
+.st-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.st-f { display: flex; flex-direction: column; min-width: 0; }
+.st-f.st-wide { grid-column: 1 / -1; }
+.st-f label, .st-lab { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.st-f input, .st-f select, .st-f textarea, #st-which { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid #b7c2ce; border-radius: 6px; background: #fff; color: var(--ink); width: 100%; min-width: 0; }
+.st-f textarea { min-height: 44px; resize: vertical; }
+#st-which { width: auto; max-width: 100%; }
+.st-f.st-need input, .st-f.st-need select, .st-f.st-need textarea { background: #fff6cf; border-color: #d9a900; }
+.st-f .st-err { font-size: 13.5px; color: #9c1c1c; margin-top: 3px; }
+.st-f .st-hint { font-size: 13.5px; color: var(--muted); margin-top: 3px; }
+.st-line { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.st-line:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.st-line .st-fields { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.st-line .st-f[data-key$=".category"] { grid-column: span 2; }
+.st-line-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; font-size: 15px; }
+.st-link { font: inherit; font-size: 14px; background: none; border: 0; color: var(--brand); text-decoration: underline; cursor: pointer; padding: 4px 0; }
+.st-pay { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; }
+.st-pay label { font-weight: 400; }
+.st-sum { width: auto; min-width: 280px; margin: 8px 0; }
+.st-sum td:last-child { text-align: right; white-space: nowrap; }
+.st-sum tr.st-strong td { font-weight: 700; }
+.st-issues { margin: 6px 0 0; padding-left: 20px; }
+.st-issues li { font-size: 15px; }
+.st-scroll { overflow-x: auto; }
+.st-faq { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 8px; padding: 0 14px; }
+.st-faq summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+.st-faq p { margin: 0 0 12px; }
+.st-h-in-box { margin-top: 0; }
+@media (max-width: 640px) {
+  .st-tool { padding: 14px 12px; }
+  .st-fields { grid-template-columns: minmax(0, 1fr); }
+  .st-line .st-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-drop .st-btn { width: 100%; }
+  header nav { gap: 12px; }
+}
